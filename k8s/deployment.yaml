@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-resizer-deployment
+  labels:
+    app: image-resizer
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: image-resizer
+      component: api
+  template:
+    metadata:
+      labels:
+        app: image-resizer
+        component: api
+        tier: backend
+        environment: development
+    spec:
+      containers:
+        - name: image-resizer
+          image: fabianurrutiaolivares/image-resizer:1.1
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: image-resizer-service
+spec:
+  type: NodePort
+  selector:
+    app: image-resizer
+    component: api
+  ports:
+    - port: 5000
+      targetPort: 5000
+      nodePort: 30500

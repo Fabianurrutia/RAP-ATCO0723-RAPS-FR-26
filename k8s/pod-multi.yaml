@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: image-resizer-multi
+  labels:
+    app: image-resizer-multi
+    tier: backend
+    environment: development
+spec:
+  containers:
+    # Contenedor principal: el servicio de redimensión
+    - name: image-resizer
+      image: fabianurrutiaolivares/image-resizer:1.1
+      ports:
+        - containerPort: 5000
+    # Contenedor auxiliar (sidecar): comparte la red del Pod y revisa
+    # cada 15 segundos que el servicio responda en localhost:5000
+    - name: health-checker
+      image: busybox:1.36
+      command: ["sh", "-c"]
+      args:
+        - while true; do
+            if nc -z localhost 5000; then echo "$(date) servicio OK"; else echo "$(date) servicio NO responde"; fi;
+            sleep 15;
+          done

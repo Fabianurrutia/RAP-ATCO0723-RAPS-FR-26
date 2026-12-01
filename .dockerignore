@@ -1,0 +1,10 @@
+.git
+.gitignore
+README.md
+Dockerfile
+.dockerignore
+k8s/
+*.jpg
+*.png
+__pycache__/
+*.pyc
